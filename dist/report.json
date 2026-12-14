@@ -1,0 +1,276 @@
+{
+  "pages": [
+    {
+      "path": "/",
+      "title": "Big Walk Walkthrough — Hints & Puzzle Guides (2026)",
+      "titleLen": 51,
+      "descLen": 156,
+      "bodyBytes": 46426,
+      "faq": 8,
+      "ld": 1
+    },
+    {
+      "path": "/puzzles",
+      "title": "Big Walk Puzzle Guide: Hints, Locations & Solutions",
+      "titleLen": 51,
+      "descLen": 190,
+      "bodyBytes": 22134,
+      "faq": 0,
+      "ld": 1
+    },
+    {
+      "path": "/walkthrough",
+      "title": "Big Walk Walkthrough: Tower Order, All Routes & Full Guide",
+      "titleLen": 58,
+      "descLen": 114,
+      "bodyBytes": 23656,
+      "faq": 3,
+      "ld": 1
+    },
+    {
+      "path": "/map",
+      "title": "Big Walk Interactive Map — Towers, Puzzles & Checklist",
+      "titleLen": 54,
+      "descLen": 169,
+      "bodyBytes": 48954,
+      "faq": 0,
+      "ld": 2
+    },
+    {
+      "path": "/items",
+      "title": "Big Walk All Items & Tool Locations — Walkie-Talkies, Belts & Gear",
+      "titleLen": 66,
+      "descLen": 158,
+      "bodyBytes": 34881,
+      "faq": 5,
+      "ld": 3
+    },
+    {
+      "path": "/achievements",
+      "title": "Big Walk Trophy Guide - All 13 Achievements & Trophies",
+      "titleLen": 54,
+      "descLen": 178,
+      "bodyBytes": 16618,
+      "faq": 2,
+      "ld": 2
+    },
+    {
+      "path": "/beginner-guide",
+      "title": "Big Walk Beginner Guide — First Session Tips, Saves & Co-op Setup | Big Walk Walkthrough",
+      "titleLen": 88,
+      "descLen": 162,
+      "bodyBytes": 25088,
+      "faq": 8,
+      "ld": 2
+    },
+    {
+      "path": "/multiplayer",
+      "title": "Big Walk Crossplay, Couch Co-op & Platforms Explained",
+      "titleLen": 53,
+      "descLen": 156,
+      "bodyBytes": 18139,
+      "faq": 7,
+      "ld": 2
+    },
+    {
+      "path": "/contact",
+      "title": "Contact & Corrections | Big Walk Walkthrough",
+      "titleLen": 44,
+      "descLen": 108,
+      "bodyBytes": 1520,
+      "faq": 0,
+      "ld": 0
+    },
+    {
+      "path": "/privacy",
+      "title": "Privacy Policy | Big Walk Walkthrough",
+      "titleLen": 37,
+      "descLen": 98,
+      "bodyBytes": 2826,
+      "faq": 0,
+      "ld": 0
+    },
+    {
+      "path": "/terms",
+      "title": "Terms of Use | Big Walk Walkthrough",
+      "titleLen": 35,
+      "descLen": 93,
+      "bodyBytes": 2055,
+      "faq": 0,
+      "ld": 0
+    },
+    {
+      "path": "/puzzles/green-chair-headphones",
+      "title": "Big Walk Music Chair & Headphones Puzzle (Sound Check)",
+      "titleLen": 54,
+      "descLen": 151,
+      "bodyBytes": 19394,
+      "faq": 4,
+      "ld": 2
+    },
+    {
+      "path": "/puzzles/4166-1899-coordinates",
+      "title": "Big Walk 4166, 1899 Puzzle Solution & Button Location",
+      "titleLen": 53,
+      "descLen": 154,
+      "bodyBytes": 18378,
+      "faq": 2,
+      "ld": 2
+    },
+    {
+      "path": "/puzzles/blue-platform-four-piece",
+      "title": "Big Walk Four-Piece Puzzle: All 4 Insert Locations",
+      "titleLen": 50,
+      "descLen": 160,
+      "bodyBytes": 17724,
+      "faq": 2,
+      "ld": 2
+    },
+    {
+      "path": "/puzzles/heavy-ball",
+      "title": "Big Walk Heavy Ball / Bowling Ball Puzzle: Fast Route",
+      "titleLen": 53,
+      "descLen": 152,
+      "bodyBytes": 16273,
+      "faq": 2,
+      "ld": 2
+    },
+    {
+      "path": "/walkthrough/red-tower-map-room",
+      "title": "How to Unlock the Red Tower Map Room in Big Walk",
+      "titleLen": 48,
+      "descLen": 175,
+      "bodyBytes": 12823,
+      "faq": 2,
+      "ld": 2
+    },
+    {
+      "path": "/walkthrough/blue-tower-train",
+      "title": "How to Start the Train in Big Walk | Big Ride Achievement",
+      "titleLen": 57,
+      "descLen": 139,
+      "bodyBytes": 14567,
+      "faq": 2,
+      "ld": 2
+    },
+    {
+      "path": "/walkthrough/crosswalk",
+      "title": "How to Unlock the Crosswalk in Big Walk",
+      "titleLen": 39,
+      "descLen": 169,
+      "bodyBytes": 12692,
+      "faq": 2,
+      "ld": 2
+    },
+    {
+      "path": "/walkthrough/green-tower-chairlift",
+      "title": "How to Unlock the Chairlift in Big Walk | Green Tower Route",
+      "titleLen": 59,
+      "descLen": 145,
+      "bodyBytes": 15979,
+      "faq": 2,
+      "ld": 2
+    },
+    {
+      "path": "/walkthrough/yellow-tower-tunnels",
+      "title": "How to Unlock the Tunnels in Big Walk | Yellow Tower Route",
+      "titleLen": 58,
+      "descLen": 151,
+      "bodyBytes": 16221,
+      "faq": 2,
+      "ld": 2
+    },
+    {
+      "path": "/walkthrough/radio-channels",
+      "title": "All Radio Channels in Big Walk — Every Song & Location",
+      "titleLen": 54,
+      "descLen": 135,
+      "bodyBytes": 19128,
+      "faq": 2,
+      "ld": 2
+    },
+    {
+      "path": "/walkthrough/black-tower",
+      "title": "Big Walk Black Tower Guide: Vision, Black Key & Wall",
+      "titleLen": 52,
+      "descLen": 157,
+      "bodyBytes": 13585,
+      "faq": 3,
+      "ld": 2
+    },
+    {
+      "path": "/puzzles/black-sphere",
+      "title": "Big Walk Black Sphere Puzzles & Big Goodbye Route",
+      "titleLen": 49,
+      "descLen": 160,
+      "bodyBytes": 19209,
+      "faq": 2,
+      "ld": 2
+    },
+    {
+      "path": "/walkthrough/true-ending",
+      "title": "Big Walk True Ending: Silver / White Key & Big Game Guide",
+      "titleLen": 57,
+      "descLen": 157,
+      "bodyBytes": 20810,
+      "faq": 2,
+      "ld": 2
+    },
+    {
+      "path": "/puzzles/colored-pegboard",
+      "title": "Big Walk Colored Pegboard Puzzle: All 36 Pegs",
+      "titleLen": 45,
+      "descLen": 213,
+      "bodyBytes": 18201,
+      "faq": 2,
+      "ld": 2
+    },
+    {
+      "path": "/puzzles/peg-puzzle",
+      "title": "Big Walk Forget-Me-Not Puzzle: Peg Locations & Solution",
+      "titleLen": 55,
+      "descLen": 169,
+      "bodyBytes": 24343,
+      "faq": 3,
+      "ld": 2
+    },
+    {
+      "path": "/walkthrough/secret-room-big-makeover",
+      "title": "Big Walk Secret Room (Rave Room) & Big Makeover Guide",
+      "titleLen": 53,
+      "descLen": 147,
+      "bodyBytes": 15250,
+      "faq": 4,
+      "ld": 2
+    },
+    {
+      "path": "/puzzles/turnstile-pattern-house",
+      "title": "Big Walk Turnstile Pattern House & Symbol Wheel Guide",
+      "titleLen": 53,
+      "descLen": 152,
+      "bodyBytes": 20608,
+      "faq": 4,
+      "ld": 2
+    },
+    {
+      "path": "/puzzles/telescope-pose-gesture",
+      "title": "Big Walk Telescope Pose & Gesture Puzzle Guide",
+      "titleLen": 46,
+      "descLen": 150,
+      "bodyBytes": 19455,
+      "faq": 3,
+      "ld": 2
+    },
+    {
+      "path": "/puzzles/purple-challenges",
+      "title": "Purple Challenges in Big Walk — All 7 Listed with Locations | Big Walk Walkthrough",
+      "titleLen": 82,
+      "descLen": 187,
+      "bodyBytes": 13125,
+      "faq": 3,
+      "ld": 2
+    }
+  ],
+  "missingImages": [],
+  "totalBodyBytes": 570062
+}
