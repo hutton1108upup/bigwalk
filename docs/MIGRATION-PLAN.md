@@ -319,3 +319,62 @@ GATE_MODE=check node scripts/engine-gate.mjs       # 整站体检
 ### 9.4 环境备注
 
 站长本机（走 Clash 类代理）访问该域名时 TLS 握手失败，而 jina / 外部抓取正常 → 是本机代理路由问题，非站点问题。巡检因此采用「引擎侧工具 + 外部抓取 + 离线链接图」三条路交叉验证。
+
+## 10. 修复 18 个失效跨页锚点（2026-12-14 19:0x）
+
+### 10.1 问题与改法
+
+`/walkthrough` 的「Where are you stuck?」板块 18 处链接（9 篇 × 2 处）指向 `#recovery-walkthrough-<slug>`，而目标页只有 `id="recovery-heading"`，跳转会落在页顶。
+
+两个可选改法：
+
+| 方案 | 动作 | 影响面 |
+|---|---|---|
+| A（采用） | 链接改成 `#recovery-heading` | 只改 `/walkthrough` 1 页 |
+| B | 给 9 篇子页的 recovery 标题加 `id="recovery-walkthrough-<slug>"` | 要重发 9 页，且与 `tests/mobile-guide-ux.test.mjs:40` 的既有约定（禁止 `recovery-${guide.slug}` 命名）冲突 |
+
+选 A：`components/guides.tsx` 站内目录本来就用 `href="#recovery-heading"`（`GuideToc` 的 Recovery 项），跨页链接对齐同一 id，等于复用既有稳定锚点，不新增命名体系。
+
+改动：`app/walkthrough/page.tsx` 的 `stuckEntries` 渲染，`#recovery-${slug}` → `#recovery-heading`。
+
+### 10.2 SEO 影响评估（零风险）
+
+- **URL 完全不变**：只改 hash 片段，`#` 之后不进索引、不参与 canonical、不产生新 URL，爬虫看到的仍是同一批 30 个地址
+- **TDH 一字未动**：title / description / H1 没碰；发布后 `check` 的告警仍是原来那 14 条（`title_long` 3、`description_long` 9、`design_colors`、`icon_header_mismatch`），`/walkthrough` 没有新增告警
+- **只动 1 页正文**：`dist/pages.json` 逐页 sha1 比对，仅 `/walkthrough` 变化，其余 29 页字节不变 → 引擎增量发布只重转这 1 页
+- **跳转规则未动**：`redirect_put` 没有重写，50 条老网址结果不变（page 33 / redirect 17 / missing 0）
+- **样式/脚本未动**：`dist/style.css` 与已发布版本逐字节一致（仅 CRLF 差异），不需要重传主题
+
+顺带确认：`scroll-margin-top: 98px` 已作用于 `.guide-article h3[id]`（移动端），桌面端与站内目录同款跳转，不会顶到吸顶栏下面。
+
+### 10.3 工具链修复（本轮顺带）
+
+1. `scripts/engine-gate.mjs`
+   - `GATE_MODE=redirects` 原来把 `/troubleshooting/:slug+` 换成假地址 `/troubleshooting/some-old-slug` 去探，必然 missing 1。改成与 `make-write-plan.mjs` 同一份 5 条真实子页清单 → 50 条 URL，missing 0（消除假告警）
+   - `GATE_MODE=check` 读 `result.warnings`（数字 14）当数组用，崩在 `.slice`。改成读 `findings`，并输出按 code 分组计数
+2. `scripts/test-engine-artifacts.mjs` 自包含
+   - 8792 没有服务时自己起一个静态服务（`dist/preview`），不再要求先手动 `serve-preview`
+   - 未设 `CHROME_PATH` 时自动挑已装的 chromium build（playwright 升级后 `chromium_headless_shell-1259` 缺失，原写死版本会 `Executable doesn't exist`）
+
+### 10.4 验收
+
+```bash
+node --test                                     # 167/167 pass（新增 2 条锚点断言）
+npx tsc --noEmit                                # 0 error
+node scripts/build-engine-artifacts.mjs         # 30 页，missing images 0
+node scripts/offline-link-audit.mjs             # problems: []
+node scripts/test-engine-artifacts.mjs          # 18/18 交互
+GATE_MODE=redirects node scripts/engine-gate.mjs # 50 URL → page 33 / redirect 17 / missing 0
+GATE_MODE=check node scripts/engine-gate.mjs     # done/ok true, errors 0, checked 30, warn 14
+```
+
+引擎侧逐条核对（`.migrate/verify-anchors.mjs`，发布前后各跑一次）：
+
+```
+hub links: 18 total / 9 unique，全部 #recovery-heading
+9 个目标页均 OK（id count 1），stale "#recovery-walkthrough-*" = 0，broken targets = 0
+```
+
+发布：`version: 2`，`changes: 改了 /walkthrough`，`domain_ready: true`（域名已生效，访客可直接访问）。
+`sitemap.xml` 仍 30 条，`/walkthrough` 的 lastmod 更新为 2026-12-14。
+IndexNow：本次引擎推了 30 个网址，yandex 回 202（密钥待验证，正常），bing / api.indexnow.org 回 429 被限流 → 引擎约 60 分钟后单独补推 Bing。

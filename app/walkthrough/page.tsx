@@ -227,7 +227,7 @@ export default function WalkthroughPage() {
             <h2 id="stuck-finder-heading">Where are you stuck?</h2>
             <div className="stuck-finder__grid">
               {stuckEntries.map(({ guide, failure }) => (
-                <Link href={`/${guide.slug}#recovery-${guide.slug.replaceAll('/', '-')}`} key={`${guide.slug}-${failure.problem}`}>
+                <Link href={`/${guide.slug}#recovery-heading`} key={`${guide.slug}-${failure.problem}`}>
                   <span>{guide.area}</span>
                   <strong>{failure.problem}</strong>
                   <small>Open the checked recovery guidance <span aria-hidden="true">-&gt;</span></small>

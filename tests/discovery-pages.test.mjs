@@ -103,6 +103,8 @@ test('directory cards keep puzzle answers distinct from route walkthroughs', asy
   assert.match(walkthrough, /const walkthroughGuides = walkthroughHubGuides\(\)/);
   assert.match(walkthrough, /walkthroughGuides\.map/);
   assert.match(walkthrough, /Where are you stuck\?/);
+  assert.match(walkthrough, /#recovery-heading/);
+  assert.doesNotMatch(walkthrough, /#recovery-\$\{guide\.slug/);
 
   const orderedWalkthroughs = walkthroughHubGuides();
   assert.ok(orderedWalkthroughs.every((guide) => guide.kind === 'walkthrough'));

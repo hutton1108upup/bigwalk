@@ -44,9 +44,20 @@ await rpc({ jsonrpc: '2.0', method: 'notifications/initialized', params: {} });
 if (mode === 'redirects') {
   const pages = JSON.parse(fs.readFileSync(path.join(root, 'dist', 'pages.json'), 'utf8'));
   const { prunedRedirects } = await import(pathToFileURL(path.join(root, 'lib', 'pruned-redirects.mjs')).href);
+  // `/troubleshooting/:slug+` is a Next.js wildcard the engine has no from-pattern for;
+  // the migration writes those legacy children as explicit redirects, so probe them by name
+  // instead of asking for a URL that never existed.
+  const legacyChildren = [
+    'cant-rejoin-after-disconnect',
+    'crossplay-switch-2',
+    'save-corrupted-or-missing',
+    'voice-chat-not-working',
+    'white-screen-and-crash',
+  ].map((slug) => `/troubleshooting/${slug}`);
   const urls = [
     ...pages.map((page) => page.path),
-    ...prunedRedirects.map((rule) => rule.source.replace(/\/:slug\+$/, '/some-old-slug')),
+    ...prunedRedirects.filter((rule) => !rule.source.endsWith('/:slug+')).map((rule) => rule.source),
+    ...legacyChildren,
     '/sitemap.xml',
     '/robots.txt',
     '/llms.txt',
@@ -67,9 +78,19 @@ if (mode === 'redirects') {
       result.errors.slice(0, 20).forEach((row) => console.log('  ERROR', JSON.stringify(row).slice(0, 300)));
     }
     if (result.done) {
-      const warnings = result.warnings || [];
-      console.log('warnings:', warnings.length);
-      warnings.slice(0, 10).forEach((row) => console.log('  WARN', JSON.stringify(row).slice(0, 240)));
+      const raw = Array.isArray(result.findings) ? result.findings : Array.isArray(result.warnings) ? result.warnings : [];
+      const warnings = raw;
+      if (!warnings.length && raw && typeof raw === 'object') {
+        console.log('warnings (shape not a list):', JSON.stringify(raw).slice(0, 600));
+        break;
+      }
+      const counts = {};
+      for (const row of warnings) {
+        const key = row.rule || row.code || row.kind || row.level || 'warn';
+        counts[key] = (counts[key] || 0) + 1;
+      }
+      console.log('warnings:', warnings.length, JSON.stringify(counts));
+      warnings.slice(0, 12).forEach((row) => console.log('  WARN', JSON.stringify(row).slice(0, 240)));
       break;
     }
     if (round > 4) break;

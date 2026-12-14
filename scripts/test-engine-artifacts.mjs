@@ -1,14 +1,82 @@
 /**
  * Functional smoke test of the static interactions against the offline preview.
+ *
+ * Self-contained: if nothing is listening on 8792 it serves `dist/preview` itself,
+ * and it picks whichever Chromium build is already installed when CHROME_PATH is unset.
  */
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const previewDir = path.join(root, 'dist', 'preview');
 const base = 'http://127.0.0.1:8792';
+
+function resolveChromium() {
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
+  const candidates = [
+    process.env.PLAYWRIGHT_BROWSERS_PATH,
+    path.join(os.homedir(), 'AppData', 'Local', 'ms-playwright'),
+    path.join(os.homedir(), '.cache', 'ms-playwright'),
+    path.join(os.homedir(), 'Library', 'Caches', 'ms-playwright'),
+  ].filter(Boolean);
+  for (const dir of candidates) {
+    if (!fs.existsSync(dir)) continue;
+    const builds = fs.readdirSync(dir)
+      .filter((name) => /^chromium-\d+$/.test(name))
+      .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]));
+    for (const build of builds) {
+      for (const rel of ['chrome-win64/chrome.exe', 'chrome-win/chrome.exe', 'chrome-linux/chrome', 'chrome-mac/Chromium.app/Contents/MacOS/Chromium']) {
+        const exe = path.join(dir, build, rel);
+        if (fs.existsSync(exe)) return exe;
+      }
+    }
+  }
+  return undefined;
+}
+
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg',
+  '.woff2': 'font/woff2',
+};
+
+let ownServer = null;
+const reachable = await fetch(`${base}/`).then((res) => res.ok).catch(() => false);
+if (!reachable) {
+  if (!fs.existsSync(previewDir)) {
+    console.error(`No server on ${base} and no preview build at ${previewDir}. Run: node scripts/preview-engine-artifacts.mjs`);
+    process.exit(1);
+  }
+  ownServer = http.createServer((req, res) => {
+    let url = decodeURIComponent(req.url.split('?')[0]);
+    if (url.endsWith('/')) url += 'index.html';
+    let file = path.join(previewDir, url);
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    if (!fs.existsSync(file) && !path.extname(file)) file = `${file}/index.html`;
+    fs.readFile(file, (err, data) => {
+      if (err) {
+        res.writeHead(404, { 'content-type': 'text/plain' });
+        res.end('not found');
+        return;
+      }
+      res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
+      res.end(data);
+    });
+  });
+  await new Promise((resolve) => ownServer.listen(8792, '127.0.0.1', resolve));
+}
+
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH || undefined,
+  executablePath: resolveChromium(),
   args: ['--no-sandbox'],
 });
 
@@ -93,4 +161,5 @@ const failed = results.filter((row) => !row.ok);
 console.log(`\n${results.length - failed.length}/${results.length} checks passed`);
 
 await browser.close();
+if (ownServer) await new Promise((resolve) => ownServer.close(resolve));
 process.exit(failed.length ? 1 : 0);
