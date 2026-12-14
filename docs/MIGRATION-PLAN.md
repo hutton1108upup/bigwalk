@@ -283,3 +283,39 @@ GATE_MODE=check node scripts/engine-gate.mjs       # 整站体检
 - 不要先单独删 Worker 或 Worker 路由再删 zone：重复操作且中途站点 1016/522，直接删 zone 一步到位。
 - 不要为了省事在旧账号改 DNS 指向引擎：引擎不认这个 zone，证书签不出来。
 - 切换窗口内不要推 IndexNow / 不要改 sitemap，等回稳后再提交。
+
+## 9. 切流完成与全站链接巡检（2026-12-14 18:5x）
+
+### 9.1 切流结果
+
+- 引擎 CF 账号的 NS 对：`hope.ns.cloudflare.com` / `joel.ns.cloudflare.com`（与引擎上另外 20 个站同一对，已核对 hazemethod.net / aisubtitleremover.app / gta6filter.online）
+- Spaceship 侧 NS 已改；`domain_where` → `zone.status: active`
+- `domain_bind` → `state: bound`，www 一并绑；引擎侧 301 由 `settings.www` 负责
+- 重启教训：**「切换到引擎」不会替你加域名**，只认已经在该 CF 账号里的 zone。正确顺序是：旧账号删 zone → 主账号 Add site（拿新 NS）→ 改 NS → Active → 再点切换
+
+### 9.2 引擎侧核对
+
+| 项 | 结果 |
+|---|---|
+| `check` | `done:true, ok:true, errors:0, checked:30`，warn 14（有意保留） |
+| `redirect_check`（50 条老网址） | page 33 / redirect 17 / **missing 0**；2 条软 404 提示（/methodology、/patch-notes → `/`，与老站一致） |
+| sitemap.xml | 200，**30 条**（含 privacy / terms / contact） |
+| 抽验 301 | `/troubleshooting/cant-rejoin-after-disconnect` → `/multiplayer` 内容正确 |
+| 线上样式 | `/s61/*.css` 可加载，16 条 @font-face、`.site-header` 规则齐全（stealth 模式会改写资源路径，属正常） |
+
+### 9.3 离线全量链接审计（`scripts/offline-link-audit.mjs`）
+
+30 页正文共 **472 条内链、17 条素材引用、194 个锚点、142 条外链（28 个域名）**：
+
+- 内链指向的页面/跳转规则 **未知链接 0**
+- 素材引用全部命中上传清单（26 个 `/_a/` 资源）
+- 外链域名以 bigwalk.game(41)、reddit(29)、youtube(23) 为主，均为引用来源，与老站一致
+- **发现 1 类问题：18 个跨页锚点失效**
+  - 位置：`/walkthrough` 上的 `#recovery-walkthrough-<slug>`（9 个子页 × 2 处）
+  - 原因：子页只输出 `id="recovery-heading"`，没有 `recovery-walkthrough-<slug>` 这个 id
+  - 性质：**老站就有，不是迁移引入**；影响是跳到目标页顶部而非对应段落
+  - 修法：在 9 个子页的 recovery 标题上加对应 id（或去掉 hash），再重新发布这 9 页
+
+### 9.4 环境备注
+
+站长本机（走 Clash 类代理）访问该域名时 TLS 握手失败，而 jina / 外部抓取正常 → 是本机代理路由问题，非站点问题。巡检因此采用「引擎侧工具 + 外部抓取 + 离线链接图」三条路交叉验证。
