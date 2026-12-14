@@ -31,7 +31,9 @@ const decodeEntities = (value) => String(value ?? '')
   .replace(/&amp;/g, '&');
 
 const assetByBase = new Map();
-for (const [, info] of Object.entries(assetMap)) {
+const assetByName = new Map();
+for (const [name, info] of Object.entries(assetMap)) {
+  assetByName.set(name, info.url);
   assetByBase.set(path.basename(info.src), info.url);
 }
 
@@ -303,8 +305,8 @@ const UNICODE = {
 };
 
 const cssFonts = fontFaces.map(([family, weight, latin, latinExt]) => {
-  const latinUrl = assetByBase.get(latin);
-  const extUrl = assetByBase.get(latinExt);
+  const latinUrl = assetByName.get(latin);
+  const extUrl = assetByName.get(latinExt);
   return [
     `@font-face {\n  font-family: '${family}';\n  font-style: normal;\n  font-weight: ${weight};\n  font-display: swap;\n  src: url('${latinUrl}') format('woff2');\n  unicode-range: ${UNICODE.latin};\n}`,
     `@font-face {\n  font-family: '${family}';\n  font-style: normal;\n  font-weight: ${weight};\n  font-display: swap;\n  src: url('${extUrl}') format('woff2');\n  unicode-range: ${UNICODE['latin-ext']};\n}`,
