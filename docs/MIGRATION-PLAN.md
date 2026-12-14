@@ -163,3 +163,76 @@
 5. 阶段 6：等你 Cloudflare 操作，5 分钟切流 + 截图验收。
 
 **不做的事**：不改任何页面的 title/description/H1；不新增/删减页面；不动 canonical 结构；不迁移 IndexNow 旧密钥文件。
+
+---
+
+## 7. 执行结果（2026-12-14）
+
+引擎站点：`s_0q483j0a2o1f0k`（bigwalkwalkthrough.com，状态：迁移中 / 已发布 v1，域名未切换）
+
+### 7.1 已完成
+
+| 阶段 | 结果 |
+|---|---|
+| 评估 | `migration_assess` 带 7 项答案 → `verdict: ok`，无 warnings |
+| 建站 | `create_site(migrate=true)`，引擎不绑域名、老站照常运行 |
+| 素材 | 26 个文件上传 `/_a/`：10 张实际引用图 + 14 个 woff2（latin/latin-ext）+ 图标母版 + 占位图 |
+| 主题 | `layout.html`（页头/页脚静态化）、`page.html` / `legal.html`（`{{{ page.html }}}`）、`404.html`、`style.css`（2081 行未压缩，14 个 @font-face）、`script.js`（约 15KB 原生 JS） |
+| 页面 | 30 页全部 `status: ready` 并发布（18 篇 guide + 6 个 section + 首页 + /puzzles + /map + /items + /achievements + /beginner-guide + /multiplayer + /contact + /privacy + /terms） |
+| 跳转 | 17 条 301（原 13 条 + 把 `/troubleshooting/:slug+` 通配拆成 5 条真实子页） |
+| 设置 | locale=en、comments=off、PVUV 复用 `9QdwaZFh`、GA4 `G-1EFZKE8S00` + Clarity `xz3u8mp8w9` 写入 head_html、llms.txt 事实段、404 描述 |
+| 品牌 | 图标（PNG 母版生成 512/192/96/180/48 + favicon.ico）+ 1200×630 分享图 |
+| 发布 | `publish` → `published: true, version: 1`，`domain_ready: false`（预期：迁移期） |
+
+### 7.2 关键实现决策
+
+1. **正文不进 `content`**：`body` 存抽取出的 `<main>` 原样 HTML（单行块，Markdown 原样透传），`content` 只放 h1 / faq / published / modified，单页 content < 2KB —— 避免 preview/check 触发 Worker CPU 503。
+2. **样式不走对话传输**：`dist/style.css` 推到 GitHub 分支后用 `theme_put(from_url=jsDelivr)` 让引擎自己下载（93,569 bytes 落盘核对）。原因：95KB CSS 逐段 `append` 要 30+ 次调用，且容易在半截被截断。
+3. **JSON-LD 拆分**：`FAQPage` 交给引擎 `content.faq` 自动生成；`Article` / `BreadcrumbList` / `CollectionPage` / `WebSite` 原样内联到 body 末尾（`image` 字段改写成 `/_a/` 地址）。
+4. **4 个客户端组件改原生 JS**：地图（26 点、分类筛选、spoiler 开关、搜索、清单 localStorage `big-walk-map-v1`、移动端 HUD）、线索搜索、灯箱 `<dialog>`、视频点击注入 iframe（YouTube id 从静态 DOM 的 `data-video-id` 读）。
+5. **导航激活态**：页头进 layout 后由 `script.js` 按 `location.pathname` 打 `aria-current`（精确匹配优先，其次按一级路径）。
+
+### 7.3 验收证据
+
+- 30/30 页引擎预览：`<title>`、`description` 与 Next 构建产物**逐字一致**（引擎侧转义后比对通过），H1 各 1 个，无 HTML 转义泄漏，无 `/_next/` 残留。
+- `redirect_check`：50 个老网址 → `page 33 / redirect 17 / missing 0`。
+- `check`：`done: true, ok: true, errors: 0, checked: 30`。
+- 交互（引擎真实预览页 + 移动端 390×844）：地图默认 20 点、Puzzles 筛选 8 点、开 spoiler 26 点、HUD 显示与 `✓ Done` 写盘、灯箱开合、线索搜索 2 条结果、导航高亮 1 处、**0 个 JS 报错**。
+- 首页/攻略页/地图页桌面 + 移动端截图均正常（字体、配色、图片全部从 `/_a/` 加载）。
+
+### 7.4 有意保留的告警
+
+`check` 15 个 warn，全部不改：
+
+- `title_long` ×3（/beginner-guide 88、/items 66、/puzzles/purple-challenges 82）、`description_long` ×9 —— 老站已有排名的 TDH，按“不追改已有点击页”原则原样保留。
+- `design_colors`（104 种颜色）—— 站点是有意的多塔配色体系。
+- `icon_header_mismatch` —— 页头保留原站手绘山峰标记（与老站视觉一致），引擎只提示不修改。
+
+### 7.5 与老站的差异（需知悉）
+
+1. `sitemap.xml` 从 27 条变 30 条：引擎会把 privacy / terms / contact 一并列入（老站 sitemap 未含这 3 页）。
+2. `/methodology`、`/patch-notes` 仍 301 到 `/`（与老站一致），引擎 `redirect_check` 标注为「软 404 建议」，未改动。
+3. 老站 `public/8b4e2f91a6c34d709e15f8a23c6d4e19.txt`（旧 IndexNow 密钥）不迁移，引擎用自己的 IndexNow。
+4. 非 HTML 资源的 `X-Robots-Tag`（manifest/favicon/icon/apple-icon）未配：引擎自管图标，`response_headers` 只作用于页面。
+
+### 7.6 切换域名（待站长执行）
+
+1. 后台该站页面点「切换到引擎」，按提示确认（引擎会先列出要切的域名与影响，出问题可一键切回）。
+2. 该站由 Worker 路由挂载：切换后到 Cloudflare 删除 `bigwalkwalkthrough.com/*` 的 Workers Route（删掉那一刻访客才看到引擎）。
+3. 清理 Cloudflare DNS 里旧 Worker 残留的 `AAAA 100::` / `A 192.0.2.0` 占位记录（若仍报冲突）。
+4. 切完实测：`/` 200、`www` 301、`/puzzles/peg-puzzle` 200、`/sitemap.xml` 30 条、`/map` 交互可用、页面里能看到 PVUV / GA4 / Clarity。
+
+### 7.7 可复现命令
+
+```bash
+CODEBUDDY_SAFE_DELETE_ENABLED=0 npm run build      # 生成 .next SSG 输出
+node scripts/build-engine-artifacts.mjs            # -> dist/pages.json + style.css + script.js + 模板
+node scripts/preview-engine-artifacts.mjs          # -> dist/preview 离线预览
+node scripts/serve-preview.mjs dist/preview 8792   # 本地 8792
+node scripts/test-engine-artifacts.mjs             # 离线交互冒烟 18 项
+node scripts/make-write-plan.mjs                   # -> .migrate/plan-all.json
+node scripts/mcp-call.mjs .migrate/plan-all.json   # 批量写页面与跳转
+node scripts/verify-preview.mjs                    # 引擎预览逐页核对
+GATE_MODE=redirects node scripts/engine-gate.mjs   # 老网址核对
+GATE_MODE=check node scripts/engine-gate.mjs       # 整站体检
+```
