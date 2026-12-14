@@ -265,7 +265,11 @@ GATE_MODE=check node scripts/engine-gate.mjs       # 整站体检
 
 ### 8.4 执行顺序（站长操作，停机窗口 10–30 分钟）
 
-1. **找回旧账号**：`dash.cloudflare.com/forgot-password` 用 Leontinasilva493@gmail.com 重置密码（能收信即可）。若卡 2FA，用备用码或账号恢复流程。
+1. **找回旧账号**：该账号当初是 **GitHub 社交登录注册**（GitHub 号已封），按 Cloudflare 官方口径「社交登录账号初始没有密码」，走 `dash.cloudflare.com/forgot-password` 用 Leontinasilva493@gmail.com 补设密码即可，之后用「邮箱 + 密码」登录，GitHub 不再参与。
+   - 必须处于登出态（无痕窗口）才看得到该入口；信来自 `no-reply@cloudflare.com`。
+   - 收不到信用 `login → Forgot your email?` 填域名反查账号邮箱。
+   - 卡 2FA 走 `dash.cloudflare.com/account-recovery`（邮箱 + 域名验证通道，控制注册商即可）。
+   - **不要**用同一邮箱重新注册（报 `1079: A user with that email already exists`）。
 2. **先存证**：该 zone → DNS → Export 导出记录；记下 Workers 路由（`bigwalkwalkthrough.com/*`）；截图重定向规则。
 3. **删 zone**：该 zone → Overview → 拉到最底 Delete。此刻旧站开始不可用（停机起点）。
 4. **立刻点切换**：gefeisites 后台该站 → 「切换到引擎」→ 引擎把 zone 加进自己账号，给出新的 NS 对。
