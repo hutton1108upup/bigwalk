@@ -236,3 +236,46 @@ node scripts/verify-preview.mjs                    # 引擎预览逐页核对
 GATE_MODE=redirects node scripts/engine-gate.mjs   # 老网址核对
 GATE_MODE=check node scripts/engine-gate.mjs       # 整站体检
 ```
+
+## 8. 切流阻塞：域名在另一个 Cloudflare 账号（2026-12-14）
+
+### 8.1 现象
+
+后台该站页面点「切换到引擎」被拦：
+
+> 现在还切不了：bigwalkwalkthrough.com 在另一个 Cloudflare 账号「Leontinasilva493@gmail.com's Account」里，引擎绑不了别的账号的域名。
+
+对话框同时列出两条待处理解析记录：apex 只有 `AAAA 100::`、www 只有 `A 192.0.2.0`（Cloudflare 重定向占位记录，配合 `www → root` 规则用）。
+
+引擎侧核对：`domain_where` → `zone: null, zone_checked: true`（该域名不在引擎令牌对应的 CF 账号里）；`domain_bind` → `state: migrating`。
+
+### 8.2 根因
+
+一个 Cloudflare zone 只能归属一个账号。引擎绑定域名 = 往自己令牌那个账号加 zone + 挂自定义域 + 签证书，跨账号加不了。
+
+### 8.3 查证过的前置事实
+
+| 项 | 结果 | 影响 |
+|---|---|---|
+| 注册商 | Spaceship, Inc.（RDAP，IANA 3862），注册 2026-08-08，到期 2027-08-08 | 可直接改 NS，无需域名转移 |
+| NS | aida / harlan.ns.cloudflare.com（旧账号那一对） | 切完必须换成引擎账号那一对 |
+| MX / SPF / DMARC / CAA | 全部没有 | 删旧 zone 不会断邮箱，无遗留记录负担 |
+| 唯一有价值记录 | `TXT google-site-verification=dVRRWKqzFXEtK54mXlfqR90TBkkVnKZ7gpvE-3Wm1vc` | **切完必须在新 zone 重建**，否则 GSC 网域属性验证失效 |
+| www 行为 | `www` 301 → apex（实测）；www A 为 CF 代理地址 | 引擎按 `settings.www` 自管，切完核对方向 |
+
+### 8.4 执行顺序（站长操作，停机窗口 10–30 分钟）
+
+1. **找回旧账号**：`dash.cloudflare.com/forgot-password` 用 Leontinasilva493@gmail.com 重置密码（能收信即可）。若卡 2FA，用备用码或账号恢复流程。
+2. **先存证**：该 zone → DNS → Export 导出记录；记下 Workers 路由（`bigwalkwalkthrough.com/*`）；截图重定向规则。
+3. **删 zone**：该 zone → Overview → 拉到最底 Delete。此刻旧站开始不可用（停机起点）。
+4. **立刻点切换**：gefeisites 后台该站 → 「切换到引擎」→ 引擎把 zone 加进自己账号，给出新的 NS 对。
+5. **改 NS**：优先用引擎后台代改（Spaceship 集成，需后台通行密钥确认）；否则到 Spaceship → 该域名 → Nameservers 换成第 4 步给的那对。
+6. **等 Active**：引擎 Re-check，通常 1–10 分钟；`get_site` 的 `domain.ready` 变 true 即绑定 + 证书完成（停机结束）。
+7. **补 GSC TXT**：在新 zone 的 DNS 里加回 8.3 那条 TXT（若引擎账号面板进不去，改用 GSC 的 HTML 标签验证 + `head_html` 注入）。
+8. **验收**：`/` 200、`www` 301、`/puzzles/peg-puzzle` 200、`/sitemap.xml` 30 条、`/map` 交互、`redirect_check` missing 0。
+
+### 8.5 不要做的事
+
+- 不要先单独删 Worker 或 Worker 路由再删 zone：重复操作且中途站点 1016/522，直接删 zone 一步到位。
+- 不要为了省事在旧账号改 DNS 指向引擎：引擎不认这个 zone，证书签不出来。
+- 切换窗口内不要推 IndexNow / 不要改 sitemap，等回稳后再提交。
