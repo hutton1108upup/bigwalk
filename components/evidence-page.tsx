@@ -10,6 +10,7 @@ import { guides, site, siteSectionBySlug } from '../lib/content.mjs';
 type SectionRecord = {
   slug: string;
   title: string;
+  absoluteTitle?: boolean;
   h1: string;
   description: string;
   active: string;
@@ -40,6 +41,8 @@ type SectionRecord = {
     verificationStatus: string;
   }>;
   pendingFirstHand?: Array<{ label: string; value: string }>;
+  spotlightNotes?: Array<{ id: string; kicker: string; heading: string; body: string }>;
+  faqs?: Array<{ question: string; answer: string }>;
   sources?: Array<{ title: string; publisher: string; url: string }>;
 };
 
@@ -56,7 +59,7 @@ function relatedTitle(slug: string) {
 
 export function evidenceMetadata(page: SectionRecord): Metadata {
   return {
-    title: page.title,
+    title: page.absoluteTitle ? { absolute: page.title } : page.title,
     description: page.description,
     alternates: { canonical: `/${page.slug}` },
     robots: { index: page.indexable, follow: true },
@@ -85,10 +88,23 @@ export function EvidencePage({ page, featuredGuides = [] }: { page: SectionRecor
     ],
   };
 
+  const faqJsonLd = page.faqs?.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: page.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        })),
+      }
+    : null;
+
   return (
     <>
       <JsonLd data={article} />
       <JsonLd data={breadcrumb} />
+      {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
       <SiteHeader active={page.active as 'puzzles' | 'walkthrough' | 'beginner' | 'multiplayer' | 'achievements' | 'purple-challenges'} />
       <main className="evidence-page page-shell">
         <nav className="breadcrumbs" aria-label="Breadcrumb">
@@ -169,12 +185,35 @@ export function EvidencePage({ page, featuredGuides = [] }: { page: SectionRecor
             </section>
           ) : null}
 
+          {page.spotlightNotes?.length ? (
+            page.spotlightNotes.map((note) => (
+              <section id={note.id} className="route-overview" aria-labelledby={`${note.id}-heading`} key={note.id}>
+                <p className="hint-block__kicker">{note.kicker}</p>
+                <h2 id={`${note.id}-heading`}>{note.heading}</h2>
+                <p>{note.body}</p>
+              </section>
+            ))
+          ) : null}
+
           {featuredGuides.length ? (
             <section className="evidence-page__available" aria-labelledby="available-routes-heading">
               <h2 id="available-routes-heading">Available routes</h2>
               <div className="puzzle-list">
                 {featuredGuides.map((guide) => <PuzzleCard guide={guide} key={guide.slug} />)}
               </div>
+            </section>
+          ) : null}
+
+          {page.faqs?.length ? (
+            <section className="route-overview" aria-labelledby="section-faq-heading">
+              <p className="hint-block__kicker">FREQUENTLY ASKED QUESTIONS</p>
+              <h2 id="section-faq-heading">Common questions</h2>
+              {page.faqs.map((faq) => (
+                <div key={faq.question} style={{ marginBottom: '1rem' }}>
+                  <h3>{faq.question}</h3>
+                  <p>{faq.answer}</p>
+                </div>
+              ))}
             </section>
           ) : null}
 

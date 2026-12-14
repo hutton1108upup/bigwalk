@@ -44,12 +44,18 @@ test('Sound Check recognizes music-chair searches without creating another route
   assert.ok(guide.aliases.includes('music chair puzzle'));
   assert.ok(guide.aliases.includes('musical chair puzzle'));
   assert.ok(guide.searchIntent);
-  assert.equal(guide.searchIntent.heading, 'Is this the music chair puzzle?');
+  assert.match(guide.searchIntent.heading, /music chair/i);
+  assert.match(guide.searchIntent.heading, /Musical Camouflage Box/);
   assert.match(guide.searchIntent.answer, /sits in the chair/i);
   assert.match(guide.searchIntent.answer, /six microphones/i);
   assert.deepEqual(
     guide.searchIntent.rows.map((row) => row.label),
-    ['Sound Check', 'Amphitheater radio chair', 'Green Tower chairlift', 'Timer room'],
+    [
+      'Sound Check (Noise-Cancelling Headphones / Sound Booth)',
+      'Amphitheater radio chair (Musical Camouflage Box / Camo Button)',
+      'Green Tower chairlift',
+      'Timer room',
+    ],
   );
   assert.ok(guide.prerequisites.some((item) => /beige-and-red archway/i.test(typeof item === 'string' ? item : item.text)));
   assert.equal(guide.roleAssignments.length, 2);

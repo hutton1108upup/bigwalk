@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { guides, guideBySlug, site } from '../lib/content.mjs';
 
 test('the catalogue exposes the current puzzle and walkthrough records', () => {
-  assert.equal(guides.length, 17);
+  assert.equal(guides.length, 18);
   assert.equal(
     guideBySlug('puzzles/green-chair-headphones').h1,
     'Big Walk Sound Check & Music Chair Headphones Solutions',
@@ -50,6 +50,7 @@ test('every guide declares its tower evidence state', () => {
       'Island peninsula',
       'Underground tunnel network',
       'Blue Tower area',
+      'Green Tower highlands',
     ],
   );
 });
@@ -80,6 +81,7 @@ test('source-checked P0 guides declare complete publishable content and provenan
       'puzzles/colored-pegboard',
       'walkthrough/secret-room-big-makeover',
       'puzzles/turnstile-pattern-house',
+      'puzzles/telescope-pose-gesture',
     ],
   );
   assert.ok(sourceChecked.every((guide) => (

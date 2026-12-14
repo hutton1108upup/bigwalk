@@ -95,6 +95,20 @@ export function MapExplorer({ points, categories }: { points: readonly MapPoint[
             ><span>{completed.has(point.id) ? '✓' : ''}</span><small>{point.name}</small></button>
           ))}
           {!visiblePoints.length ? <p className="map-empty">No locations match those filters.</p> : null}
+          {selected ? (
+            <div className="map-mobile-hud" role="region" aria-label="Selected map location quick bar">
+              <div className="map-mobile-hud__copy">
+                <strong>{selected.name}</strong>
+                <span>{selected.landmark}</span>
+              </div>
+              <div className="map-mobile-hud__actions">
+                <Link href={selected.href}>Open guide →</Link>
+                <button type="button" onClick={() => toggleComplete(selected.id)}>
+                  {completed.has(selected.id) ? '✓ Done' : 'Mark done'}
+                </button>
+              </div>
+            </div>
+          ) : null}
         </div>
 
         <aside className="map-detail" aria-live="polite">
@@ -115,13 +129,28 @@ export function MapExplorer({ points, categories }: { points: readonly MapPoint[
 
       <div className="map-checklist-header"><h3>Visible location checklist</h3><button type="button" onClick={resetChecklist} disabled={!completed.size}>Reset checklist</button></div>
       <div className="map-location-list">
-        {visiblePoints.map((point) => (
-          <article className={completed.has(point.id) ? 'is-complete' : ''} key={point.id}>
-            <button type="button" onClick={() => toggleComplete(point.id)} aria-label={`${completed.has(point.id) ? 'Mark incomplete' : 'Mark complete'}: ${point.name}`}>{completed.has(point.id) ? '✓' : ''}</button>
-            <div><h4><button type="button" onClick={() => setSelectedId(point.id)}>{point.name}</button></h4><p>{point.landmark}</p></div>
-            <Link href={point.href} aria-label={`Open guide for ${point.name}`}>Guide →</Link>
-          </article>
-        ))}
+        {visiblePoints.map((point) => {
+          const isSelected = selected?.id === point.id;
+          return (
+            <article className={`${completed.has(point.id) ? 'is-complete' : ''}${isSelected ? ' is-selected' : ''}`.trim()} key={point.id}>
+              <button type="button" onClick={() => toggleComplete(point.id)} aria-label={`${completed.has(point.id) ? 'Mark incomplete' : 'Mark complete'}: ${point.name}`}>{completed.has(point.id) ? '✓' : ''}</button>
+              <div>
+                <h4>
+                  <button
+                    type="button"
+                    aria-expanded={isSelected}
+                    onClick={() => setSelectedId(point.id)}
+                  >
+                    {point.name}
+                  </button>
+                </h4>
+                <p>{point.landmark}</p>
+                {isSelected ? <p className="map-location-list__summary">{point.summary}</p> : null}
+              </div>
+              <Link href={point.href} aria-label={`Open guide for ${point.name}`}>Guide →</Link>
+            </article>
+          );
+        })}
       </div>
     </section>
   );

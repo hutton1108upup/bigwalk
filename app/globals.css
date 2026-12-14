@@ -1766,3 +1766,163 @@ h3 {
     filter: drop-shadow(0 0 1px rgb(241 236 224 / 26%)) drop-shadow(0 4px 10px rgb(0 0 0 / 45%));
   }
 }
+
+/* Tap-to-zoom reference lightbox & mobile map quick HUD (Clarity dead-click fixes) */
+.zoomable-image__trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+  text-align: left;
+}
+.zoomable-image__badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 5px 10px;
+  border: 1px solid rgb(255 255 255 / 32%);
+  border-radius: 999px;
+  background: rgb(20 24 31 / 78%);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+.zoomable-image__dialog {
+  width: min(94vw, 1120px);
+  max-height: 92vh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 48%);
+}
+.zoomable-image__dialog::backdrop {
+  background: rgb(14 18 24 / 78%);
+}
+.zoomable-image__frame {
+  display: grid;
+  max-height: 92vh;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.zoomable-image__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.zoomable-image__close {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--paper-deep);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.zoomable-image__canvas {
+  overflow: auto;
+  padding: 12px;
+  background: #10151b;
+}
+.zoomable-image__canvas img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.map-mobile-hud {
+  display: none;
+}
+.map-location-list article.is-selected {
+  border-color: var(--forest);
+  box-shadow: inset 3px 0 0 var(--forest);
+}
+.map-location-list__summary {
+  margin-top: 6px !important;
+  color: var(--ink) !important;
+  font-size: 0.83rem !important;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .schematic-map {
+    padding-bottom: 88px;
+  }
+  .map-mobile-hud {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    z-index: 6;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--forest);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 10px 24px rgb(16 24 20 / 24%);
+  }
+  .map-mobile-hud__copy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .map-mobile-hud__copy strong {
+    font-size: 0.9rem;
+    line-height: 1.25;
+  }
+  .map-mobile-hud__copy span {
+    color: var(--ink-2);
+    font-size: 0.76rem;
+    line-height: 1.35;
+  }
+  .map-mobile-hud__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .map-mobile-hud__actions a {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 6px;
+    background: var(--forest);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .map-mobile-hud__actions button {
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--paper-deep);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}

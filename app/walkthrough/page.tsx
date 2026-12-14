@@ -23,6 +23,29 @@ function firstPrerequisite(guide: (typeof walkthroughGuides)[number]) {
 export const metadata = evidenceMetadata(page);
 
 export default function WalkthroughPage() {
+  const walkthroughFaqs = [
+    {
+      question: 'How many towers are in Big Walk and what is the best tower order?',
+      answer: 'Big Walk has 5 progression towers: Red Tower (Map Room), Blue Tower (Train), Green Tower (Chairlift), Yellow Tower (Underground Tunnels), and Black Tower (Vision & Black Key). After lowering the opening Crosswalk drawbridge, you can complete the four coloured towers in any order — most groups start with Red Tower for the Map Room, then unlock Green and Blue transport before tackling Black Tower.',
+    },
+    {
+      question: 'How many puzzles and rewards are needed to beat Big Walk 100%?',
+      answer: 'Each of the four coloured towers accepts any 5 standard red puzzle rewards, Black Tower requires 6 late-game rewards for the Black Key and first ending (Big Goodbye), and 100% completion (Big Game) requires combining all 7 post-game Purple Challenge rewards with 8 unused red rewards inside the 15-slot green completion building for the Silver / White Key.',
+    },
+    {
+      question: 'Where are the secret Tunnel Salon (Big Makeover) and hidden Rave Room?',
+      answer: 'Both sit inside the underground tunnel network unlocked by the Yellow Tower key: have a partner paint your walker shiny chrome in the Tunnel Salon for Big Makeover, then follow the central side passage into the hidden Rave Room dancefloor.',
+    },
+  ];
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: walkthroughFaqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    })),
+  };
   const collectionJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -48,6 +71,7 @@ export default function WalkthroughPage() {
   return (
     <>
       <JsonLd data={collectionJsonLd} />
+      <JsonLd data={faqJsonLd} />
       <SiteHeader active="walkthrough" />
       <main className="walkthrough-hub">
         <div className="page-shell">
@@ -110,8 +134,68 @@ export default function WalkthroughPage() {
               </div>
             </div>
             <div className="route-map__references" aria-label="Island reference routes">
+              <Link href="/walkthrough/secret-room-big-makeover"><span>Tunnel secret</span><strong>Big Makeover Salon &amp; Rave Room</strong></Link>
               <Link href="/walkthrough/radio-channels"><span>Island reference</span><strong>All Radio Channels</strong></Link>
               <Link href="/walkthrough/true-ending"><span>100% completion</span><strong>True Ending &amp; Silver Key</strong></Link>
+            </div>
+          </section>
+
+          <section className="route-overview" aria-labelledby="tower-order-heading">
+            <p className="hint-block__kicker">TOWER COUNT, ORDER &amp; REWARD REQUIREMENTS</p>
+            <h2 id="tower-order-heading">All 5 Big Walk Towers &amp; Recommended Order</h2>
+            <p>
+              After clearing the fixed 4-reward Crosswalk opening, the four coloured towers can be unlocked in any sequence.
+              Use this table to pick the utility network your group wants first:
+            </p>
+            <div className="table-wrap">
+              <table className="guide-table">
+                <thead>
+                  <tr>
+                    <th>Recommended Stage</th>
+                    <th>Tower / Hub</th>
+                    <th>Rewards Needed</th>
+                    <th>What It Unlocks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">1. Mandatory start</th>
+                    <td><Link href="/walkthrough/crosswalk">Opening Crosswalk</Link></td>
+                    <td>4 beach red rewards</td>
+                    <td>Lowers the red drawbridge (<strong>Big Walk</strong> trophy) to open the main island.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">2. Best first tower</th>
+                    <td><Link href="/walkthrough/red-tower-map-room">Red Tower</Link></td>
+                    <td>Any 5 red rewards</td>
+                    <td>Opens the Map Room (<strong>Big View</strong>) with Portable Map, Compass &amp; completion flags.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">3. Fast island travel</th>
+                    <td><Link href="/walkthrough/blue-tower-train">Blue Tower</Link> &amp; <Link href="/walkthrough/green-tower-chairlift">Green Tower</Link></td>
+                    <td>Any 5 red rewards each</td>
+                    <td>Starts the loop Train (<strong>Big Ride</strong>) and highland Chairlift (<strong>Big Sit</strong> + <strong>Big Climb</strong> peak).</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">4. Underground shortcuts</th>
+                    <td><Link href="/walkthrough/yellow-tower-tunnels">Yellow Tower</Link></td>
+                    <td>Any 5 red rewards</td>
+                    <td>Opens the rockface tunnels (<strong>Big Tunnel</strong>), <Link href="/walkthrough/secret-room-big-makeover">Tunnel Salon (<strong>Big Makeover</strong>) &amp; Rave Room</Link>.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">5. Main finale</th>
+                    <td><Link href="/walkthrough/black-tower">Black Tower</Link></td>
+                    <td>6 late-game rewards</td>
+                    <td>Triggers the one-player Vision, awards the Black Key for the Wall (<strong>Big Wall</strong>) &amp; <Link href="/puzzles/black-sphere">Black Sphere (<strong>Big Goodbye</strong>)</Link>.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">6. Post-game 100%</th>
+                    <td><Link href="/walkthrough/true-ending">15-Slot Green Building</Link></td>
+                    <td>7 purple + 8 unused red</td>
+                    <td>Forges the Silver / White Key after <Link href="/puzzles/purple-challenges">All 7 Purple Challenges</Link> for <strong>Big Game</strong>.</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
 
@@ -150,6 +234,17 @@ export default function WalkthroughPage() {
                 </Link>
               ))}
             </div>
+          </section>
+
+          <section className="route-overview" aria-labelledby="walkthrough-faq-heading">
+            <p className="hint-block__kicker">FREQUENTLY ASKED QUESTIONS</p>
+            <h2 id="walkthrough-faq-heading">Big Walk Tower Order &amp; Full Progression FAQ</h2>
+            {walkthroughFaqs.map((faq) => (
+              <div key={faq.question} style={{ marginBottom: '1rem' }}>
+                <h3>{faq.question}</h3>
+                <p>{faq.answer}</p>
+              </div>
+            ))}
           </section>
         </div>
       </main>

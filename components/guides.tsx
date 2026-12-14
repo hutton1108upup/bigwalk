@@ -5,6 +5,7 @@ import { guides, siteSectionBySlug, topicHubStatusLabel } from '../lib/content.m
 import { SignalFlareIcon } from './game-elements';
 import { PrimarySources } from './primary-sources';
 import { YouTubeEmbed } from './youtube-embed';
+import { ZoomableImage } from './zoomable-image';
 
 type Guide = (typeof guides)[number];
 type SphereRoom = {
@@ -130,7 +131,14 @@ export function GuideLocatorImage({ guide }: { guide: Guide }) {
 
   return (
     <figure className="guide-locator" aria-labelledby="guide-locator-caption">
-      <Image src={locator.src} width={locator.width} height={locator.height} alt={locator.alt} sizes="(max-width: 760px) 100vw, 760px" />
+      <ZoomableImage
+        src={locator.src}
+        width={locator.width}
+        height={locator.height}
+        alt={locator.alt}
+        sizes="(max-width: 760px) 100vw, 760px"
+        caption={locator.caption}
+      />
       <figcaption id="guide-locator-caption">
         <span>{locator.caption}</span>
         {locator.sourceLabel && locator.sourceUrl ? (
@@ -166,12 +174,13 @@ export function AnswerFirstPuzzleGuide({ guide }: { guide: Guide }) {
           <p className="answer-first-location__note">{mvp.location.landmarkNote}</p>
         </div>
         <figure className="answer-first-reference">
-          <Image
+          <ZoomableImage
             src={mvp.referenceImage.src}
             alt={mvp.referenceImage.alt}
             width={mvp.referenceImage.width}
             height={mvp.referenceImage.height}
             sizes="(max-width: 767px) calc(100vw - 40px), 720px"
+            caption={mvp.referenceImage.caption}
           />
           <figcaption>
             <span>{mvp.referenceImage.caption}</span>

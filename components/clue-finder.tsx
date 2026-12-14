@@ -24,6 +24,7 @@ const quickChips = [
   { label: 'Walkie-Talkies & Belt', query: 'walkie talkie' },
   { label: 'Big Makeover / Rave Room', query: 'rave room' },
   { label: 'Turnstile House', query: 'turnstile' },
+  { label: 'Telescope / Pose Puzzle', query: 'telescope' },
   { label: 'Transfer Host Save', query: 'transfer save' },
 ];
 

@@ -314,7 +314,7 @@ export default function HomePage() {
                 <p>
                   Compare unlock order in the <Link href="/walkthrough">Walkthrough Route Center</Link> or <Link href="/map">Interactive Island Map</Link>:
                   open the <Link href="/walkthrough/red-tower-map-room">Red Tower Map Room</Link>, <Link href="/walkthrough/blue-tower-train">Blue Tower Train</Link> (and nearby <Link href="/puzzles/turnstile-pattern-house">Turnstile Pattern House</Link>),{' '}
-                  <Link href="/walkthrough/green-tower-chairlift">Green Tower Chairlift</Link>, and <Link href="/walkthrough/yellow-tower-tunnels">Yellow Tower Tunnels</Link> (home to the <Link href="/walkthrough/secret-room-big-makeover">Big Makeover Salon &amp; Secret Rave Room</Link>).
+                  <Link href="/walkthrough/green-tower-chairlift">Green Tower Chairlift</Link> (leading to the <Link href="/puzzles/telescope-pose-gesture">5-Telescope Pose &amp; Gesture Overlook</Link>), and <Link href="/walkthrough/yellow-tower-tunnels">Yellow Tower Tunnels</Link> (home to the <Link href="/walkthrough/secret-room-big-makeover">Big Makeover Salon &amp; Secret Rave Room</Link>).
                 </p>
               </article>
               <article>

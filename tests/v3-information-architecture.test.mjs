@@ -43,7 +43,7 @@ test('walkthrough directory has publishable metadata and enters generated sitema
   assert.equal(walkthrough?.status, 'published');
   assert.equal(walkthrough?.evidenceLevel, 'corroborated');
   assert.equal(walkthrough?.verificationLabel, 'Published routes with linked sources');
-  assert.match(walkthrough?.title ?? '', /Walkthroughs/);
+  assert.match(walkthrough?.title ?? '', /Walkthrough/);
   assert.ok(sitemapPaths.includes('/walkthrough'));
 });
 

@@ -140,8 +140,8 @@ test('emerging GSC query aliases, v1.6.0 official patch facts, and FAQPage JSON-
   assert.match(llmsRoute, /Official Game Facts, Pricing & 2026 Awards Snapshot/);
   assert.match(llmsRoute, /Golden Joystick Awards 2026/);
 
-  // Total indexable guides count (15 core + 2 Batch 2 approved demand guides)
-  assert.equal(guides.filter((entry) => entry.indexable).length, 17);
+  // Total indexable guides count (15 core + 2 Batch 2 + 1 Telescope Pose guide)
+  assert.equal(guides.filter((entry) => entry.indexable).length, 18);
 });
 
 test('A-Class indexing & crawl-flow boost: SSR map directory, peg-puzzle contextual links, fresh lastmod, and non-HTML X-Robots-Tag', async () => {
@@ -154,9 +154,9 @@ test('A-Class indexing & crawl-flow boost: SSR map directory, peg-puzzle context
     sourceFor('app/map/page.tsx'),
   ]);
 
-  // 1. All 26 sitemap entries carry December 2026 revised lastmod (zero stale 2026-08 dates)
+  // 1. All 27 sitemap entries carry December 2026 revised lastmod (zero stale 2026-08 dates)
   const sitemapEntries = buildSitemapEntries({ guides, siteSections });
-  assert.equal(sitemapEntries.length, 26);
+  assert.equal(sitemapEntries.length, 27);
   for (const entry of sitemapEntries) {
     assert.match(entry.lastModified, /^2026-12-/, `expected December 2026 lastModified on ${entry.path}, got ${entry.lastModified}`);
   }
@@ -165,8 +165,8 @@ test('A-Class indexing & crawl-flow boost: SSR map directory, peg-puzzle context
   assert.match(nextConfig, /X-Robots-Tag/);
   assert.match(nextConfig, /\/manifest\.webmanifest/);
 
-  // 3. Map page exposes SSR landmark directory covering all 25 points + hub links
-  assert.equal(mapPoints.length, 25);
+  // 3. Map page exposes SSR landmark directory covering all 26 points + hub links
+  assert.equal(mapPoints.length, 26);
   assert.match(mapPage, /id="island-directory-heading"/);
   assert.match(mapPage, /href="\/puzzles\/purple-challenges"/);
 
@@ -244,4 +244,68 @@ test('Batch 2 expansion: /walkthrough/secret-room-big-makeover and /puzzles/turn
   assert.match(itemsPage, /href="\/walkthrough\/secret-room-big-makeover"/);
   assert.match(clueFinder, /Big Makeover \/ Rave Room/);
   assert.match(clueFinder, /Turnstile House/);
+});
+
+test('Clarity UX + GSC Dec 12 iteration: Telescope Pose guide, dead-click fixes, Camo Box / Timer Rooms & B-1 walkthrough title deduplication', async () => {
+  const { siteSectionBySlug } = await import('../lib/content.mjs');
+  const telescope = guideBySlug('puzzles/telescope-pose-gesture');
+  const soundCheck = guideBySlug('puzzles/green-chair-headphones');
+  const blackTower = guideBySlug('walkthrough/black-tower');
+  const pegPuzzle = guideBySlug('puzzles/peg-puzzle');
+  const walkthroughSection = siteSectionBySlug('walkthrough');
+  const purpleSection = siteSectionBySlug('puzzles/purple-challenges');
+
+  const [mapExplorer, zoomableImage, layoutSource, walkthroughPage, evidencePage] = await Promise.all([
+    sourceFor('components/map-explorer.tsx'),
+    sourceFor('components/zoomable-image.tsx'),
+    sourceFor('app/layout.tsx'),
+    sourceFor('app/walkthrough/page.tsx'),
+    sourceFor('components/evidence-page.tsx'),
+  ]);
+
+  // 1. New /puzzles/telescope-pose-gesture page & Gesture Peg downstream link
+  assert.ok(telescope && telescope.indexable);
+  assert.equal(telescope.kind, 'puzzle');
+  assert.ok(telescope.description.length <= 156);
+  assert.ok(telescope.aliases.includes('big walk gesture puzzle'));
+  assert.ok(telescope.aliases.includes('big walk telescope puzzle'));
+  const gestureRow = pegPuzzle.answerFirstMvp.pegLocationsRows.find((r) => r.pegType === 'Gesture Peg');
+  assert.equal(gestureRow.relatedLinks[0].href, '/puzzles/telescope-pose-gesture');
+  const soundRow = pegPuzzle.answerFirstMvp.pegLocationsRows.find((r) => r.pegType === 'Sound Peg');
+  assert.equal(soundRow.relatedLinks[0].href, '/puzzles/green-chair-headphones');
+  const fourPiece = guideBySlug('puzzles/blue-platform-four-piece');
+  assert.equal(fourPiece.relatedSlugs[0].slug, 'puzzles/telescope-pose-gesture');
+
+  // 2. Camo Box / Sound Booth & Dream Sequence / Eye Expressions & Timer Rooms
+  assert.ok(soundCheck.aliases.includes('musical camouflage box'));
+  assert.ok(soundCheck.aliases.includes('sound booth puzzle'));
+  assert.ok(soundCheck.aliases.includes('noise cancelling headphones puzzle'));
+  assert.match(soundCheck.searchIntent.heading, /Musical Camouflage Box/);
+  assert.ok(soundCheck.navigationMethods.some((method) => /Camo Button/.test(method.title)), 'expected a Camo Button body subheading');
+  assert.ok(soundCheck.navigationMethods.some((method) => /Noise-Cancelling Headphones/.test(method.title)), 'expected a Noise-Cancelling Headphones body subheading');
+  assert.ok(soundCheck.faqs.some((faq) => /Camo Button/.test(faq.question)), 'expected the Camo Box FAQ to feed FAQPage JSON-LD');
+  assert.ok(blackTower.aliases.includes('big walk dream sequence'));
+  assert.ok(blackTower.aliases.includes('big walk eye expressions'));
+  assert.ok(blackTower.faqs.some((faq) => /Dream Sequence/.test(faq.question)));
+  assert.equal(purpleSection.spotlightNotes.length, 2);
+  assert.equal(purpleSection.faqs.length, 3);
+
+  // 3. Clarity dead-click fixes & localhost hostname guard
+  assert.match(mapExplorer, /map-mobile-hud/);
+  assert.match(mapExplorer, /map-location-list__summary/);
+  assert.match(zoomableImage, /zoomable-image__dialog/);
+  assert.match(layoutSource, /hostname!=="bigwalkwalkthrough\.com"/);
+  assert.doesNotMatch(layoutSource, /src=\{GOOGLE_ANALYTICS_SCRIPT_SRC\}/, 'gtag.js must not be preloaded on non-canonical hosts');
+  const { createGoogleAnalyticsBootstrap } = await import('../lib/google-analytics.mjs');
+  const gaBootstrap = createGoogleAnalyticsBootstrap();
+  assert.match(gaBootstrap, /h !== 'bigwalkwalkthrough\.com'|h !== "bigwalkwalkthrough\.com"/);
+  assert.match(gaBootstrap, /googletagmanager\.com\/gtag\/js/);
+
+  // 4. B-1 single approved title deduplication on /walkthrough
+  assert.equal(walkthroughSection.title, 'Big Walk Walkthrough: Tower Order, All Routes & Full Guide');
+  assert.ok(walkthroughSection.title.length <= 60, 'B-1 title must stay inside the Google SERP width');
+  assert.equal(walkthroughSection.absoluteTitle, true);
+  assert.match(evidencePage, /page\.absoluteTitle \? \{ absolute: page\.title \} : page\.title/);
+  assert.match(walkthroughPage, /'@type':\s*'FAQPage'/);
+  assert.match(walkthroughPage, /id="tower-order-heading"/);
 });
