@@ -378,3 +378,21 @@ hub links: 18 total / 9 unique，全部 #recovery-heading
 发布：`version: 2`，`changes: 改了 /walkthrough`，`domain_ready: true`（域名已生效，访客可直接访问）。
 `sitemap.xml` 仍 30 条，`/walkthrough` 的 lastmod 更新为 2026-12-14。
 IndexNow：本次引擎推了 30 个网址，yandex 回 202（密钥待验证，正常），bing / api.indexnow.org 回 429 被限流 → 引擎约 60 分钟后单独补推 Bing。
+
+## 11. 联系邮箱开通 Cloudflare Email Routing（2026-12-15）
+
+老站 zone 里从来没有 MX 记录，`contact@bigwalkwalkthrough.com`（联系页 / 法务页 / 广告审核要看的那一项）一直收不到信。切流后新 zone 干净，直接开通。
+
+| 项 | 值 |
+|---|---|
+| 服务 | Cloudflare Email Routing（免费，入站不限量；每域名 200 条规则、每账号 200 个已验证收件地址、单封 25 MiB） |
+| MX | `route1/2/3.mx.cloudflare.net`（Cloudflare 自动写入并锁定） |
+| SPF | 根域名 `v=spf1 include:_spf.mx.cloudflare.net ~all`（原来没有 SPF，无需合并） |
+| GSC TXT | `google-site-verification=dVRRWKqz...3Wm1vc` 原样保留 |
+| 转发规则 | `contact@bigwalkwalkthrough.com` → `leontinasilva493@gmail.com`（destination 已在 Gmail 点确认） |
+| 引擎状态 | `email_routing` → `state: ready, enabled: true, destination_verified: true` |
+| 上线清单 | `email` 项已自动打勾（6/12 完成） |
+
+注意边界：这条只负责**收信转发**，不含发信。Cloudflare 的 Email Sending（发信，Free 仅限已验证收件地址、Paid 每月 3000 封）与 Resend 都是另一条产品线，本次没开、不产生费用。
+
+验收方式：从任意别的邮箱发一封到 `contact@bigwalkwalkthrough.com`，几秒内应落到 Gmail 收件箱。
